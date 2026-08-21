@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import HeaderHero from './components/HeaderHero';
 import Leaderboard from './components/Leaderboard';
 import BidModal from './components/BidModal';
+import RulesModal from './components/RulesModal';
 import SimulatedRazorpayModal from './components/SimulatedRazorpayModal';
 import SettingsModal from './components/SettingsModal';
 import { triggerRazorpayCheckout } from './utils/razorpay';
@@ -20,6 +21,7 @@ export default function App() {
   const [isBidModalOpen, setIsBidModalOpen] = useState(false);
   const [isTakeoverMode, setIsTakeoverMode] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isRulesOpen, setIsRulesOpen] = useState(false);
 
   // Simulated Razorpay Modal
   const [simulatedCheckoutData, setSimulatedCheckoutData] = useState(null);
@@ -108,7 +110,7 @@ export default function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...paymentData,
-          projectData
+          bidDetails: projectData
         })
       });
 
@@ -160,7 +162,7 @@ export default function App() {
   };
 
   const topProject = leaderboard.length > 0 ? leaderboard[0] : null;
-  const takeoverPrice = topProject ? Math.max(topProject.totalBidUsd * 2, 100) : 100;
+  const takeoverPrice = topProject ? Math.max(topProject.totalBidUsd * 2, 50) : 50;
 
   return (
     <div className="app-wrapper">
@@ -182,19 +184,26 @@ export default function App() {
         </div>
       )}
 
-      {/* Hero Header with Quick Stepper + Logo File Upload */}
+      {/* Hero Header with Quick Stepper */}
       <HeaderHero
         topProject={topProject}
+        leaderboard={leaderboard}
         onQuickBid={(bidPayload) => handleSubmitBid(bidPayload)}
         onInitiateTakeover={handleInitiateTakeover}
       />
 
-      {/* Main Leaderboard matching outbid.lol screenshots 4 & 5 */}
+      {/* Main Leaderboard */}
       <Leaderboard
         leaderboard={leaderboard}
         onOutbid={(project) => handleOpenBidModal(project, false)}
         onLinkClick={handleLinkClick}
+        onOpenRules={() => setIsRulesOpen(true)}
       />
+
+      {/* Rules Modal */}
+      {isRulesOpen && (
+        <RulesModal onClose={() => setIsRulesOpen(false)} />
+      )}
 
       {/* Outbid / Submit Modal */}
       {isBidModalOpen && (

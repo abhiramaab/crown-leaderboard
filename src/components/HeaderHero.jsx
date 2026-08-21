@@ -1,16 +1,39 @@
 import React, { useState, useEffect } from 'react';
 
-export default function HeaderHero({ topProject, onQuickBid, onInitiateTakeover }) {
-  const minRequiredBid = topProject ? topProject.totalBidUsd + 1 : 1;
-  const [bidAmount, setBidAmount] = useState(minRequiredBid);
+export default function HeaderHero({ topProject, leaderboard = [], onQuickBid, onInitiateTakeover }) {
+  const topBid = topProject ? topProject.totalBidUsd : 0;
+  const targetRank1Total = topBid + 1;
+
   const [url, setUrl] = useState('');
+  const [existingProject, setExistingProject] = useState(null);
+  const [bidAmount, setBidAmount] = useState(1);
 
-  // Sync stepper when topProject changes
+  // Detect if typed URL is already on the board
   useEffect(() => {
-    setBidAmount(minRequiredBid);
-  }, [minRequiredBid]);
+    if (!url.trim()) {
+      setExistingProject(null);
+      setBidAmount(Math.max(1, targetRank1Total));
+      return;
+    }
 
-  // Dynamic Visitor Counter (108 base + 86 per visit)
+    const cleanInput = url.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '');
+    const found = leaderboard.find(p => {
+      const cleanPUrl = p.url.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '');
+      const cleanPName = p.name.toLowerCase();
+      return cleanPUrl === cleanInput || cleanPName === cleanInput || cleanPUrl.startsWith(cleanInput);
+    });
+
+    if (found) {
+      setExistingProject(found);
+      const diff = Math.max(1, targetRank1Total - found.totalBidUsd);
+      setBidAmount(diff);
+    } else {
+      setExistingProject(null);
+      setBidAmount(Math.max(1, targetRank1Total));
+    }
+  }, [url, leaderboard, targetRank1Total]);
+
+  // Dynamic Visitor Counter
   const [onlineVisitors, setOnlineVisitors] = useState(108);
   const [total12h, setTotal12h] = useState(2408);
 
@@ -30,8 +53,12 @@ export default function HeaderHero({ topProject, onQuickBid, onInitiateTakeover 
     }
   }, []);
 
+  const minAllowed = existingProject 
+    ? Math.max(1, targetRank1Total - existingProject.totalBidUsd)
+    : Math.max(1, targetRank1Total);
+
   const handleStepDown = () => {
-    setBidAmount(prev => Math.max(prev - 1, minRequiredBid));
+    setBidAmount(prev => Math.max(prev - 1, 1));
   };
 
   const handleStepUp = () => {
@@ -54,12 +81,12 @@ export default function HeaderHero({ topProject, onQuickBid, onInitiateTakeover 
     }
 
     onQuickBid({
-      name: parsedName,
+      name: existingProject ? existingProject.name : parsedName,
       url: url.startsWith('http') ? url : `https://${url}`,
-      tagline: "Featured product submission",
-      logo: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=150&auto=format&fit=crop&q=80",
-      category: "SaaS",
-      owner: "@builder",
+      tagline: existingProject ? existingProject.tagline : "Featured product submission",
+      logo: existingProject ? existingProject.logo : "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=150&auto=format&fit=crop&q=80",
+      category: existingProject ? existingProject.category : "SaaS",
+      owner: existingProject ? existingProject.owner : "@builder",
       bidAmountUsd: Number(bidAmount)
     });
   };
@@ -68,7 +95,7 @@ export default function HeaderHero({ topProject, onQuickBid, onInitiateTakeover 
 
   return (
     <div className="hero-box">
-      {/* Brand Logo with bidtop. */}
+      {/* Brand Header */}
       <a href="#" className="site-brand">
         <div className="brand-logo-text">
           <div className="brand-icon-box">
@@ -102,9 +129,17 @@ export default function HeaderHero({ topProject, onQuickBid, onInitiateTakeover 
         Will you take #1 when this site goes viral?
       </div>
 
-      {/* Stepper starting at $1 */}
-      <div className="claim-title">
-        <span>Claim #1 for</span>
+      {/* Green Banner: Already listed? You only pay the difference */}
+      <div className="difference-banner">
+        <strong>Already listed? You only pay the difference.</strong>
+        <p style={{ margin: '4px 0 0 0', opacity: 0.9 }}>
+          If #1 is at ${topBid} and you've already put in $4, taking the top costs you ${(Math.max(1, topBid + 1 - 4))} — not ${topBid + 1}. Everything you've paid stays on your listing forever.
+        </p>
+      </div>
+
+      {/* Stepper Display */}
+      <div className="claim-title" style={{ marginTop: '20px' }}>
+        <span>{existingProject ? `Outbid to #1 for` : `Claim #1 for`}</span>
         <div className="amount-stepper">
           <button type="button" onClick={handleStepDown} className="step-btn">-</button>
           <span>${bidAmount}</span>
@@ -112,9 +147,16 @@ export default function HeaderHero({ topProject, onQuickBid, onInitiateTakeover 
         </div>
       </div>
 
-      <p className="hero-explain">
-        Your amount decides the rank. Paying less than the #1 price still puts you on the board at whatever place that bid can take.
-      </p>
+      {/* Dynamic re-bid notice */}
+      {existingProject ? (
+        <p className="hero-explain" style={{ color: '#38BDF8', fontWeight: 600 }}>
+          ✨ Recognized {existingProject.name} (Currently ${existingProject.totalBidUsd} paid)! Paying ${bidAmount} more brings your total to ${existingProject.totalBidUsd + bidAmount} and claims Rank #1.
+        </p>
+      ) : (
+        <p className="hero-explain">
+          Your amount decides the rank. Paying less than the #1 price still puts you on the board at whatever place that bid can take.
+        </p>
+      )}
 
       {/* Form */}
       <form onSubmit={handleSubmit} className="quick-bid-form">
@@ -128,7 +170,7 @@ export default function HeaderHero({ topProject, onQuickBid, onInitiateTakeover 
         />
 
         <button type="submit" className={`btn-violet-big ${url ? 'active' : ''}`}>
-          Outbid
+          {existingProject ? `Pay $${bidAmount} Difference` : `Outbid`}
         </button>
       </form>
 
@@ -136,7 +178,7 @@ export default function HeaderHero({ topProject, onQuickBid, onInitiateTakeover 
         Already on the list? Enter the same URL or @handle and up your bid to get back to the top.
       </p>
 
-      {/* Takeover Notice */}
+      {/* Takeover Card */}
       <div className="takeover-card">
         <div>
           <strong>New: Leaderboard takeover.</strong> Own the first page for 3 hours — <strong>${takeoverPrice}</strong> {topProject ? '(2x current #1)' : ''}
