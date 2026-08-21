@@ -1,10 +1,19 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { createClient } from '@supabase/supabase-js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const DB_FILE = path.join(__dirname, 'leaderboard_data.json');
+
+// Initialize Supabase if env vars are present
+const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+const supabaseKey = process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_KEY || process.env.VITE_SUPABASE_ANON_KEY;
+
+export const supabase = (supabaseUrl && supabaseKey) 
+  ? createClient(supabaseUrl, supabaseKey) 
+  : null;
 
 const INITIAL_LEADERBOARD = [];
 const INITIAL_ACTIVITIES = [];
@@ -15,25 +24,30 @@ class Database {
   }
 
   init() {
-    const data = {
-      leaderboard: INITIAL_LEADERBOARD,
-      activities: INITIAL_ACTIVITIES,
-      orders: {},
-      stats: {
-        totalVolumeUsd: 0,
-        totalBids: 0,
-        activeProjects: 0
-      }
-    };
-    fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2));
+    if (!fs.existsSync(DB_FILE)) {
+      const data = {
+        leaderboard: INITIAL_LEADERBOARD,
+        activities: INITIAL_ACTIVITIES,
+        orders: {},
+        stats: {
+          totalVolumeUsd: 0,
+          totalBids: 0,
+          activeProjects: 0
+        }
+      };
+      fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2));
+    }
   }
 
   read() {
     try {
+      if (!fs.existsSync(DB_FILE)) {
+        this.init();
+      }
       const raw = fs.readFileSync(DB_FILE, 'utf-8');
       return JSON.parse(raw);
     } catch (err) {
-      return { leaderboard: INITIAL_LEADERBOARD, activities: INITIAL_ACTIVITIES, orders: {}, stats: { totalVolumeUsd: 0, totalBids: 0, activeProjects: 0 } };
+      return { leaderboard: [], activities: [], orders: {}, stats: { totalVolumeUsd: 0, totalBids: 0, activeProjects: 0 } };
     }
   }
 
@@ -147,6 +161,12 @@ class Database {
     data.stats.activeProjects = data.leaderboard.length;
 
     this.write(data);
+
+    // Also sync to Supabase asynchronously if configured
+    if (supabase) {
+      supabase.from('leaderboard').upsert([project]).catch(err => console.error("Supabase sync error:", err));
+    }
+
     return { project, activity, leaderboard: data.leaderboard };
   }
 
