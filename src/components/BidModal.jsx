@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { X, Upload, Image as ImageIcon } from 'lucide-react';
+import { X, Upload } from 'lucide-react';
 import { soundEngine } from '../utils/audio';
+import { getInitialLogoSvg } from '../utils/logo';
 
 const CATEGORIES = ["SaaS", "AI", "Tools", "Web3", "Education", "Creator"];
 
@@ -61,9 +62,7 @@ export default function BidModal({ targetProject, takeoverPrice, onClose, onSubm
     soundEngine.playClickSound();
 
     let domainHost = url.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0];
-    let fallbackLogo = domainHost.includes('.') 
-      ? `https://www.google.com/s2/favicons?domain=${domainHost}&sz=128`
-      : "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=150&auto=format&fit=crop&q=80";
+    let fallbackLogo = getInitialLogoSvg(name || domainHost);
 
     onSubmitBid({
       name,
@@ -105,11 +104,15 @@ export default function BidModal({ targetProject, takeoverPrice, onClose, onSubm
           gap: '12px',
           marginBottom: '16px'
         }}>
-          {logoBase64 ? (
-            <img src={logoBase64} alt={name} style={{ width: '40px', height: '40px', borderRadius: '8px', objectFit: 'cover' }} onError={(e)=>{e.target.style.display='none';}} />
-          ) : (
-            <div style={{ width: '40px', height: '40px', borderRadius: '8px', background: '#e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>🌐</div>
-          )}
+          <img 
+            src={logoBase64 || getInitialLogoSvg(name || url)} 
+            alt={name} 
+            style={{ width: '40px', height: '40px', borderRadius: '8px', objectFit: 'cover' }} 
+            onError={(e) => {
+              e.target.onerror = null;
+              e.target.src = getInitialLogoSvg(name || url);
+            }} 
+          />
           <div style={{ minWidth: 0, flex: 1 }}>
             <div style={{ fontSize: '14px', fontWeight: 700, color: '#0f172a' }}>{name || "Your Application"}</div>
             <div style={{ fontSize: '12px', color: '#64748b', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -142,7 +145,15 @@ export default function BidModal({ targetProject, takeoverPrice, onClose, onSubm
                 <Upload size={14} color="#8b5cf6" />
                 <span>{fileName ? fileName : "Upload custom logo (or leave auto-fetched favicon)"}</span>
               </div>
-              {logoBase64 && <img src={logoBase64} alt="Preview" className="logo-preview-thumb" />}
+              <img 
+                src={logoBase64 || getInitialLogoSvg(name || url)} 
+                alt="Preview" 
+                className="logo-preview-thumb" 
+                onError={(e) => {
+                  e.target.onerror = null;
+                  e.target.src = getInitialLogoSvg(name || url);
+                }}
+              />
               <input type="file" accept="image/*" onChange={handleFileChange} style={{ display: 'none' }} />
             </label>
           </div>

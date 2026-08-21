@@ -1,5 +1,6 @@
 import React from 'react';
 import { Mail } from 'lucide-react';
+import { getInitialLogoSvg } from '../utils/logo';
 
 export default function Leaderboard({ leaderboard, onOutbid, onLinkClick, onOpenRules }) {
   const topRank1 = leaderboard && leaderboard.length > 0 ? leaderboard[0] : null;
@@ -53,7 +54,15 @@ export default function Leaderboard({ leaderboard, onOutbid, onLinkClick, onOpen
           </div>
 
           <div className="top-card-header">
-            <img src={topRank1.logo} alt={topRank1.name} className="top-logo" />
+            <img 
+              src={topRank1.logo || getInitialLogoSvg(topRank1.name)} 
+              alt={topRank1.name} 
+              className="top-logo" 
+              onError={(e) => {
+                e.target.onerror = null;
+                e.target.src = getInitialLogoSvg(topRank1.name);
+              }}
+            />
             <div className="top-info">
               <a
                 href={topRank1.url}
@@ -104,7 +113,15 @@ export default function Leaderboard({ leaderboard, onOutbid, onLinkClick, onOpen
             <span style={{ fontSize: '16px', fontWeight: 800, color: '#818CF8', width: '20px' }}>
               {item.rank}
             </span>
-            <img src={item.logo} alt={item.name} className="top-logo" />
+            <img 
+              src={item.logo || getInitialLogoSvg(item.name)} 
+              alt={item.name} 
+              className="top-logo" 
+              onError={(e) => {
+                e.target.onerror = null;
+                e.target.src = getInitialLogoSvg(item.name);
+              }}
+            />
             <div className="top-info">
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <a
@@ -143,7 +160,15 @@ export default function Leaderboard({ leaderboard, onOutbid, onLinkClick, onOpen
           <div key={item.id} className="list-row">
             <div className="row-left-section">
               <span className="row-rank">{item.rank}</span>
-              <img src={item.logo} alt={item.name} className="row-logo" />
+              <img 
+                src={item.logo || getInitialLogoSvg(item.name)} 
+                alt={item.name} 
+                className="row-logo" 
+                onError={(e) => {
+                  e.target.onerror = null;
+                  e.target.src = getInitialLogoSvg(item.name);
+                }}
+              />
               <div className="row-details">
                 <a
                   href={item.url}

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { getInitialLogoSvg } from '../utils/logo';
 
 export default function HeaderHero({ topProject, leaderboard = [], onQuickBid, onInitiateTakeover }) {
   const topBid = topProject ? topProject.totalBidUsd : 0;
@@ -76,11 +77,22 @@ export default function HeaderHero({ topProject, leaderboard = [], onQuickBid, o
               setMetadata({
                 name: data.name,
                 tagline: data.tagline,
-                logo: data.logo
+                logo: data.logo || getInitialLogoSvg(data.name || cleanInput)
+              });
+            } else {
+              setMetadata({
+                name: cleanInput.split('.')[0],
+                tagline: "Pay-to-rank featured application",
+                logo: getInitialLogoSvg(cleanInput)
               });
             }
           } catch (err) {
             console.error("Auto fetch error:", err);
+            setMetadata({
+              name: cleanInput.split('.')[0],
+              tagline: "Pay-to-rank featured application",
+              logo: getInitialLogoSvg(cleanInput)
+            });
           } finally {
             setIsFetchingMetadata(false);
           }
@@ -106,15 +118,14 @@ export default function HeaderHero({ topProject, leaderboard = [], onQuickBid, o
     }
 
     let domainHost = url.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0];
-    let defaultLogo = domainHost.includes('.') 
-      ? `https://www.google.com/s2/favicons?domain=${domainHost}&sz=128`
-      : "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=150&auto=format&fit=crop&q=80";
+    let defaultName = metadata.name || existingProject?.name || domainHost.split('.')[0];
+    let defaultLogo = metadata.logo || existingProject?.logo || getInitialLogoSvg(defaultName);
 
     onQuickBid({
-      name: metadata.name || existingProject?.name || domainHost.split('.')[0],
+      name: defaultName,
       url: url.startsWith('http') ? url : `https://${url}`,
       tagline: metadata.tagline || existingProject?.tagline || "Pay-to-rank featured application",
-      logo: metadata.logo || existingProject?.logo || defaultLogo,
+      logo: defaultLogo,
       category: existingProject ? existingProject.category : "SaaS",
       owner: existingProject ? existingProject.owner : "@builder",
       bidAmountUsd: Number(bidAmount)
@@ -195,11 +206,15 @@ export default function HeaderHero({ topProject, leaderboard = [], onQuickBid, o
                 <div style={{ fontSize: '12px', color: '#64748b' }}>🔍 Auto-fetching metadata...</div>
               ) : (
                 <>
-                  {metadata.logo ? (
-                    <img src={metadata.logo} alt="Logo" className="auto-favicon-icon" onError={(e) => { e.target.style.display='none'; }} />
-                  ) : (
-                    <div className="auto-favicon-placeholder">🌐</div>
-                  )}
+                  <img 
+                    src={metadata.logo || getInitialLogoSvg(metadata.name || url)} 
+                    alt="Logo" 
+                    className="auto-favicon-icon" 
+                    onError={(e) => { 
+                      e.target.onerror = null;
+                      e.target.src = getInitialLogoSvg(metadata.name || url); 
+                    }} 
+                  />
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <div className="auto-detected-name">{metadata.name || url}</div>
                     {metadata.tagline && (
