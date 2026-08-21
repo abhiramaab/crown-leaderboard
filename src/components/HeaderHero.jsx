@@ -10,6 +10,33 @@ export default function HeaderHero({ topProject, leaderboard = [], onQuickBid, o
   const [isFetchingMetadata, setIsFetchingMetadata] = useState(false);
   const [metadata, setMetadata] = useState({ name: '', tagline: '', logo: '' });
 
+  // Dynamic Visitor Counter (6-9 increment per visit for 24h, 1-3 live)
+  const [onlineVisitors, setOnlineVisitors] = useState(2);
+  const [total24h, setTotal24h] = useState(4693);
+
+  useEffect(() => {
+    try {
+      const storedHits = parseInt(localStorage.getItem('bidtop_24h_hits') || '4693', 10);
+      const randInc = Math.floor(Math.random() * 4) + 6; // 6, 7, 8, or 9
+      const newHits = storedHits + randInc;
+      localStorage.setItem('bidtop_24h_hits', newHits.toString());
+      setTotal24h(newHits);
+    } catch (e) {
+      setTotal24h(4693 + 7);
+    }
+
+    // Live count between 1, 2, or max 3
+    const initialLive = Math.floor(Math.random() * 3) + 1;
+    setOnlineVisitors(initialLive);
+
+    const interval = setInterval(() => {
+      const nextLive = Math.floor(Math.random() * 3) + 1; // 1, 2, or 3
+      setOnlineVisitors(nextLive);
+    }, 9000);
+
+    return () => clearInterval(interval);
+  }, []);
+
   // Auto-detect domain info (Name, Tagline & Favicon logo)
   useEffect(() => {
     if (!url.trim()) {
@@ -62,26 +89,6 @@ export default function HeaderHero({ topProject, leaderboard = [], onQuickBid, o
       }
     }
   }, [url, leaderboard, targetRank1Total]);
-
-  // Dynamic Visitor Counter
-  const [onlineVisitors, setOnlineVisitors] = useState(108);
-  const [total12h, setTotal12h] = useState(2408);
-
-  useEffect(() => {
-    try {
-      const storedVisits = parseInt(localStorage.getItem('bidtop_visitor_hits') || '0', 10);
-      const newVisits = storedVisits + 1;
-      localStorage.setItem('bidtop_visitor_hits', newVisits.toString());
-
-      const computedOnline = 108 + (newVisits * 86);
-      const computedTotal = (computedOnline * 22) + 1200;
-
-      setOnlineVisitors(computedOnline);
-      setTotal12h(computedTotal);
-    } catch (e) {
-      setOnlineVisitors(108 + 86);
-    }
-  }, []);
 
   const handleStepDown = () => {
     setBidAmount(prev => Math.max(prev - 1, 1));
@@ -139,7 +146,7 @@ export default function HeaderHero({ topProject, leaderboard = [], onQuickBid, o
         {/* Dynamic Visitor Counter */}
         <div className="visitor-pill">
           <span className="status-dot"></span>
-          <span><strong>{onlineVisitors.toLocaleString()} visitors online</strong> • {total12h.toLocaleString()} in the last 12 hours</span>
+          <span><strong>{onlineVisitors} live online</strong> • {total24h.toLocaleString()} visitors in the past 24 hours</span>
         </div>
       </a>
 
