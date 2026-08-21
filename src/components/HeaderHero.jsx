@@ -7,15 +7,14 @@ export default function HeaderHero({ topProject, leaderboard = [], onQuickBid, o
   const [url, setUrl] = useState('');
   const [existingProject, setExistingProject] = useState(null);
   const [bidAmount, setBidAmount] = useState(1);
-  const [previewName, setPreviewName] = useState('');
-  const [previewFavicon, setPreviewFavicon] = useState('');
+  const [isFetchingMetadata, setIsFetchingMetadata] = useState(false);
+  const [metadata, setMetadata] = useState({ name: '', tagline: '', logo: '' });
 
-  // Auto-detect domain info (Name & Favicon logo)
+  // Auto-detect domain info (Name, Tagline & Favicon logo)
   useEffect(() => {
     if (!url.trim()) {
       setExistingProject(null);
-      setPreviewName('');
-      setPreviewFavicon('');
+      setMetadata({ name: '', tagline: '', logo: '' });
       setBidAmount(Math.max(1, targetRank1Total));
       return;
     }
@@ -29,32 +28,38 @@ export default function HeaderHero({ topProject, leaderboard = [], onQuickBid, o
 
     if (found) {
       setExistingProject(found);
-      setPreviewName(found.name);
-      setPreviewFavicon(found.logo);
+      setMetadata({
+        name: found.name,
+        tagline: found.tagline,
+        logo: found.logo
+      });
       const diff = Math.max(1, targetRank1Total - found.totalBidUsd);
       setBidAmount(diff);
     } else {
       setExistingProject(null);
-      
-      // Auto format domain name (e.g. acme.com -> Acme)
-      let domainHost = cleanInput.split('/')[0];
-      let namePart = domainHost.split('.')[0] || domainHost;
-      let formattedName = namePart.charAt(0).toUpperCase() + namePart.slice(1);
-      
-      if (domainHost.includes('.')) {
-        formattedName = formattedName + ' (' + domainHost + ')';
-      }
-
-      setPreviewName(formattedName);
-
-      // High resolution Google favicon logo API
-      if (domainHost.includes('.')) {
-        setPreviewFavicon(`https://www.google.com/s2/favicons?domain=${domainHost}&sz=128`);
-      } else {
-        setPreviewFavicon('');
-      }
-
       setBidAmount(Math.max(1, targetRank1Total));
+
+      if (cleanInput.includes('.')) {
+        setIsFetchingMetadata(true);
+        const timer = setTimeout(async () => {
+          try {
+            const res = await fetch(`/api/fetch-metadata?url=${encodeURIComponent(cleanInput)}`);
+            const data = await res.json();
+            if (data.success) {
+              setMetadata({
+                name: data.name,
+                tagline: data.tagline,
+                logo: data.logo
+              });
+            }
+          } catch (err) {
+            console.error("Auto fetch error:", err);
+          } finally {
+            setIsFetchingMetadata(false);
+          }
+        }, 500);
+        return () => clearTimeout(timer);
+      }
     }
   }, [url, leaderboard, targetRank1Total]);
 
@@ -86,10 +91,10 @@ export default function HeaderHero({ topProject, leaderboard = [], onQuickBid, o
     setBidAmount(prev => prev + 1);
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!url) {
-      alert("Please enter your product URL or @handle!");
+  const handleProceed = (e) => {
+    if (e) e.preventDefault();
+    if (!url.trim()) {
+      alert("Please enter your website domain!");
       return;
     }
 
@@ -99,10 +104,10 @@ export default function HeaderHero({ topProject, leaderboard = [], onQuickBid, o
       : "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=150&auto=format&fit=crop&q=80";
 
     onQuickBid({
-      name: existingProject ? existingProject.name : previewName,
+      name: metadata.name || existingProject?.name || domainHost.split('.')[0],
       url: url.startsWith('http') ? url : `https://${url}`,
-      tagline: existingProject ? existingProject.tagline : "Pay-to-rank featured project",
-      logo: existingProject ? existingProject.logo : (previewFavicon || defaultLogo),
+      tagline: metadata.tagline || existingProject?.tagline || "Pay-to-rank featured application",
+      logo: metadata.logo || existingProject?.logo || defaultLogo,
       category: existingProject ? existingProject.category : "SaaS",
       owner: existingProject ? existingProject.owner : "@builder",
       bidAmountUsd: Number(bidAmount)
@@ -161,7 +166,7 @@ export default function HeaderHero({ topProject, leaderboard = [], onQuickBid, o
           YOUR WEBSITE — PASTE IT AGAIN TO CLIMB
         </label>
         
-        <form onSubmit={handleSubmit} className="quick-bid-form" style={{ margin: 0 }}>
+        <form onSubmit={handleProceed} className="quick-bid-form" style={{ margin: 0 }}>
           <input
             type="text"
             placeholder="acme.com"
@@ -171,15 +176,34 @@ export default function HeaderHero({ topProject, leaderboard = [], onQuickBid, o
             required
           />
 
-          {/* Auto-Fetched Website Name & Favicon Logo Box */}
-          {url.trim() && previewName && (
-            <div className="auto-detected-card">
-              {previewFavicon ? (
-                <img src={previewFavicon} alt={previewName} className="auto-favicon-icon" onError={(e) => { e.target.style.display='none'; }} />
+          {/* Auto-Fetched Website Name & Favicon Logo Box (Clickable!) */}
+          {url.trim() && (
+            <div 
+              className="auto-detected-card" 
+              onClick={() => handleProceed()} 
+              style={{ cursor: 'pointer', position: 'relative' }}
+              title="Click to confirm & proceed to payment"
+            >
+              {isFetchingMetadata ? (
+                <div style={{ fontSize: '12px', color: '#64748b' }}>🔍 Auto-fetching metadata...</div>
               ) : (
-                <div className="auto-favicon-placeholder">🌐</div>
+                <>
+                  {metadata.logo ? (
+                    <img src={metadata.logo} alt="Logo" className="auto-favicon-icon" onError={(e) => { e.target.style.display='none'; }} />
+                  ) : (
+                    <div className="auto-favicon-placeholder">🌐</div>
+                  )}
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <div className="auto-detected-name">{metadata.name || url}</div>
+                    {metadata.tagline && (
+                      <div style={{ fontSize: '11px', color: '#64748b', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {metadata.tagline}
+                      </div>
+                    )}
+                  </div>
+                  <span style={{ fontSize: '11px', color: '#38BDF8', fontWeight: 700 }}>Select & Continue →</span>
+                </>
               )}
-              <span className="auto-detected-name">{previewName}</span>
             </div>
           )}
 

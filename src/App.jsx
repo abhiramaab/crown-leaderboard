@@ -122,7 +122,7 @@ export default function App() {
         if (projectData.isTakeover) {
           showToast(`👑 Takeover active! ${projectData.name} holds Rank #1 for 3 hours!`, "success");
         } else {
-          showToast(`🎉 Outbid Successful! ${projectData.name} is now ranked!`, "success");
+          showToast(`🎉 Outbid Successful! ${projectData.name} is now Rank #1!`, "success");
         }
 
         fetchLeaderboard();
@@ -188,7 +188,7 @@ export default function App() {
       <HeaderHero
         topProject={topProject}
         leaderboard={leaderboard}
-        onQuickBid={(bidPayload) => handleSubmitBid(bidPayload)}
+        onQuickBid={(bidPayload) => handleOpenBidModal(bidPayload, false)}
         onInitiateTakeover={handleInitiateTakeover}
       />
 
@@ -205,7 +205,7 @@ export default function App() {
         <RulesModal onClose={() => setIsRulesOpen(false)} />
       )}
 
-      {/* Outbid / Submit Modal */}
+      {/* Outbid / Submit Confirmation Modal */}
       {isBidModalOpen && (
         <BidModal
           targetProject={targetProjectForBid}

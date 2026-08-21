@@ -17,10 +17,20 @@ export default function BidModal({ targetProject, takeoverPrice, onClose, onSubm
   const minRequiredBid = isTakeoverMode
     ? takeoverPrice
     : targetProject
-    ? Math.max(targetProject.totalBidUsd + 1, 1)
+    ? Math.max(targetProject.bidAmountUsd || targetProject.totalBidUsd || 1, 1)
     : 1;
 
   const [bidAmount, setBidAmount] = useState(minRequiredBid);
+
+  useEffect(() => {
+    if (targetProject) {
+      setName(targetProject.name || '');
+      setUrl(targetProject.url || '');
+      setTagline(targetProject.tagline || '');
+      setLogoBase64(targetProject.logo || '');
+      if (targetProject.bidAmountUsd) setBidAmount(targetProject.bidAmountUsd);
+    }
+  }, [targetProject]);
 
   useEffect(() => {
     if (isTakeoverMode) {
@@ -44,17 +54,22 @@ export default function BidModal({ targetProject, takeoverPrice, onClose, onSubm
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!name || !url || !bidAmount) {
-      alert("Please fill in Project Name, URL, and Bid Amount.");
+      alert("Please enter Website Name and URL.");
       return;
     }
 
     soundEngine.playClickSound();
 
+    let domainHost = url.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0];
+    let fallbackLogo = domainHost.includes('.') 
+      ? `https://www.google.com/s2/favicons?domain=${domainHost}&sz=128`
+      : "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=150&auto=format&fit=crop&q=80";
+
     onSubmitBid({
       name,
       url: url.startsWith('http') ? url : `https://${url}`,
-      tagline: tagline || "Featured product submission",
-      logo: logoBase64 || "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=150&auto=format&fit=crop&q=80",
+      tagline: tagline || "Featured application submission",
+      logo: logoBase64 || fallbackLogo,
       category,
       owner,
       bidAmountUsd: Number(bidAmount),
@@ -66,43 +81,68 @@ export default function BidModal({ targetProject, takeoverPrice, onClose, onSubm
     <div className="modal-mask">
       <div className="modal-content">
         <div className="modal-header-clean">
-          <div style={{ fontSize: '16px', fontWeight: 800, color: '#0f172a' }}>
-            {isTakeover ? "3-Hour Takeover" : targetProject ? `Outbid #${targetProject.rank}` : "Submit & Rank"}
+          <div>
+            <div style={{ fontSize: '17px', fontWeight: 800, color: '#0f172a' }}>
+              {isTakeover ? "👑 3-Hour Leaderboard Takeover" : "Review Details & Claim #1"}
+            </div>
+            <div style={{ fontSize: '12px', color: '#64748b', marginTop: '2px' }}>
+              Confirm your application details before proceeding to payment
+            </div>
           </div>
           <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748b' }}>
-            <X size={18} />
+            <X size={20} />
           </button>
+        </div>
+
+        {/* Preview Card */}
+        <div style={{
+          background: '#f8fafc',
+          border: '1px solid #e2e8f0',
+          borderRadius: '14px',
+          padding: '12px',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '12px',
+          marginBottom: '16px'
+        }}>
+          {logoBase64 ? (
+            <img src={logoBase64} alt={name} style={{ width: '40px', height: '40px', borderRadius: '8px', objectFit: 'cover' }} onError={(e)=>{e.target.style.display='none';}} />
+          ) : (
+            <div style={{ width: '40px', height: '40px', borderRadius: '8px', background: '#e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>🌐</div>
+          )}
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <div style={{ fontSize: '14px', fontWeight: 700, color: '#0f172a' }}>{name || "Your Application"}</div>
+            <div style={{ fontSize: '12px', color: '#64748b', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              {tagline || "Pay-to-rank featured submission"}
+            </div>
+          </div>
         </div>
 
         <form onSubmit={handleSubmit}>
           <div className="form-field">
-            <label className="field-label">Project Name *</label>
-            <input type="text" placeholder="e.g. Synoptiq AI" value={name} onChange={e => setName(e.target.value)} className="field-input" required />
+            <label className="field-label">Website Domain / URL *</label>
+            <input type="text" value={url} onChange={e => setUrl(e.target.value)} className="field-input" required />
           </div>
 
           <div className="form-field">
-            <label className="field-label">Website URL *</label>
-            <input type="url" placeholder="https://yourproduct.com" value={url} onChange={e => setUrl(e.target.value)} className="field-input" required />
+            <label className="field-label">Application Name *</label>
+            <input type="text" value={name} onChange={e => setName(e.target.value)} className="field-input" required />
           </div>
 
           <div className="form-field">
-            <label className="field-label">Tagline</label>
-            <input type="text" placeholder="One line pitch" value={tagline} onChange={e => setTagline(e.target.value)} className="field-input" />
+            <label className="field-label">Description / Tagline (Optional)</label>
+            <input type="text" placeholder="Auto-fetched pitch or custom headline" value={tagline} onChange={e => setTagline(e.target.value)} className="field-input" />
           </div>
 
-          {/* Optional Logo Upload File Picker */}
+          {/* Optional Logo File Upload */}
           <div className="form-field">
-            <label className="field-label">Logo (Optional File Upload)</label>
+            <label className="field-label">Logo Image (Optional Upload)</label>
             <label className="file-upload-box">
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: '#475569' }}>
                 <Upload size={14} color="#8b5cf6" />
-                <span>{fileName ? fileName : "Upload custom logo image"}</span>
+                <span>{fileName ? fileName : "Upload custom logo (or leave auto-fetched favicon)"}</span>
               </div>
-              {logoBase64 ? (
-                <img src={logoBase64} alt="Preview" className="logo-preview-thumb" />
-              ) : (
-                <ImageIcon size={16} color="#94a3b8" />
-              )}
+              {logoBase64 && <img src={logoBase64} alt="Preview" className="logo-preview-thumb" />}
               <input type="file" accept="image/*" onChange={handleFileChange} style={{ display: 'none' }} />
             </label>
           </div>
@@ -122,10 +162,10 @@ export default function BidModal({ targetProject, takeoverPrice, onClose, onSubm
           </div>
 
           <div className="form-field" style={{ marginTop: '8px' }}>
-            <label className="field-label">Bid Amount ($ USD)</label>
+            <label className="field-label">Total Bid Payment ($ USD)</label>
             <input
               type="number"
-              min={minRequiredBid}
+              min={1}
               step={1}
               value={bidAmount}
               onChange={e => setBidAmount(Number(e.target.value))}
@@ -135,8 +175,8 @@ export default function BidModal({ targetProject, takeoverPrice, onClose, onSubm
             />
           </div>
 
-          <button type="submit" className="btn-violet-big active" style={{ marginTop: '12px' }}>
-            Pay ${Number(bidAmount)} & Get Ranked
+          <button type="submit" className="btn-violet-big active" style={{ marginTop: '14px' }}>
+            Proceed to Payment — ${Number(bidAmount)}
           </button>
         </form>
       </div>
