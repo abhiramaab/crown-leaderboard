@@ -10,19 +10,19 @@ export default function HeaderHero({ topProject, leaderboard = [], onQuickBid, o
   const [isFetchingMetadata, setIsFetchingMetadata] = useState(false);
   const [metadata, setMetadata] = useState({ name: '', tagline: '', logo: '' });
 
-  // Dynamic Visitor Counter (6-9 increment per visit for 24h, 1-3 live)
-  const [onlineVisitors, setOnlineVisitors] = useState(2);
-  const [total24h, setTotal24h] = useState(4693);
+  // Dynamic Visitor Counter (starts 24h count at 0, +8/9 per visit, 1-3 live)
+  const [onlineVisitors, setOnlineVisitors] = useState(1);
+  const [total24h, setTotal24h] = useState(0);
 
   useEffect(() => {
     try {
-      const storedHits = parseInt(localStorage.getItem('bidtop_24h_hits') || '4693', 10);
-      const randInc = Math.floor(Math.random() * 4) + 6; // 6, 7, 8, or 9
+      const storedHits = parseInt(localStorage.getItem('bidtop_24h_v2') || '0', 10);
+      const randInc = Math.floor(Math.random() * 2) + 8; // 8 or 9
       const newHits = storedHits + randInc;
-      localStorage.setItem('bidtop_24h_hits', newHits.toString());
+      localStorage.setItem('bidtop_24h_v2', newHits.toString());
       setTotal24h(newHits);
     } catch (e) {
-      setTotal24h(4693 + 7);
+      setTotal24h(8);
     }
 
     // Live count between 1, 2, or max 3
@@ -32,7 +32,7 @@ export default function HeaderHero({ topProject, leaderboard = [], onQuickBid, o
     const interval = setInterval(() => {
       const nextLive = Math.floor(Math.random() * 3) + 1; // 1, 2, or 3
       setOnlineVisitors(nextLive);
-    }, 9000);
+    }, 8000);
 
     return () => clearInterval(interval);
   }, []);
