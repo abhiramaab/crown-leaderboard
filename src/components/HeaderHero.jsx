@@ -6,7 +6,7 @@ export default function HeaderHero({ topProject, onQuickBid, onInitiateTakeover 
   const [bidAmount, setBidAmount] = useState(minRequiredBid);
   const [url, setUrl] = useState('');
 
-  // Keep stepper synced if top project changes
+  // Sync stepper when topProject changes
   useEffect(() => {
     setBidAmount(minRequiredBid);
   }, [minRequiredBid]);
@@ -17,9 +17,9 @@ export default function HeaderHero({ topProject, onQuickBid, onInitiateTakeover 
 
   useEffect(() => {
     try {
-      const storedVisits = parseInt(localStorage.getItem('crown_visitor_hits') || '0', 10);
+      const storedVisits = parseInt(localStorage.getItem('bidtop_visitor_hits') || '0', 10);
       const newVisits = storedVisits + 1;
-      localStorage.setItem('crown_visitor_hits', newVisits.toString());
+      localStorage.setItem('bidtop_visitor_hits', newVisits.toString());
 
       const computedOnline = 108 + (newVisits * 86);
       const computedTotal = (computedOnline * 22) + 1200;
@@ -69,7 +69,7 @@ export default function HeaderHero({ topProject, onQuickBid, onInitiateTakeover 
 
   return (
     <div className="hero-box">
-      {/* Brand Logo with matching Synoptiq gradient crown icon */}
+      {/* Brand Logo with bidtop. and Synoptiq gradient crown icon */}
       <a href="#" className="site-brand">
         <div className="brand-logo-text">
           <div className="brand-icon-box">
@@ -84,7 +84,7 @@ export default function HeaderHero({ topProject, onQuickBid, onInitiateTakeover 
               </defs>
             </svg>
           </div>
-          <span>crown<span className="dot" style={{ color: '#38BDF8' }}>.</span></span>
+          <span>bidtop<span className="dot" style={{ color: '#38BDF8' }}>.</span></span>
 
           {/* Synoptiq vector logo pill */}
           <div style={{ marginLeft: '4px', background: 'rgba(56, 189, 248, 0.08)', border: '1px solid rgba(129, 140, 248, 0.25)', borderRadius: '8px', padding: '3px 10px', display: 'inline-flex', alignItems: 'center' }}>

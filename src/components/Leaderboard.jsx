@@ -18,7 +18,7 @@ export default function Leaderboard({ leaderboard, onOutbid, onLinkClick }) {
       {(!leaderboard || leaderboard.length === 0) && (
         <div style={{
           background: '#ffffff',
-          border: '1.5px dashed var(--violet-border)',
+          border: '1.5px dashed var(--synoptiq-border)',
           borderRadius: '16px',
           padding: '36px 20px',
           textAlign: 'center',
@@ -101,7 +101,7 @@ export default function Leaderboard({ leaderboard, onOutbid, onLinkClick }) {
       {topRank2And3.map(item => (
         <div key={item.id} className="top-card">
           <div className="top-card-header" style={{ marginBottom: 0 }}>
-            <span style={{ fontSize: '16px', fontWeight: 800, color: '#8b5cf6', width: '20px' }}>
+            <span style={{ fontSize: '16px', fontWeight: 800, color: '#818CF8', width: '20px' }}>
               {item.rank}
             </span>
             <img src={item.logo} alt={item.name} className="top-logo" />
@@ -155,7 +155,7 @@ export default function Leaderboard({ leaderboard, onOutbid, onLinkClick }) {
                   {item.name} <span style={{ fontWeight: 400, color: '#64748b' }}>— {item.tagline}</span>
                 </a>
                 <div className="row-meta">
-                  <span style={{ color: '#8b5cf6' }}>●</span>
+                  <span style={{ color: '#38BDF8' }}>●</span>
                   <span>{item.clicks || 0} clicks</span>
                   <span>•</span>
                   <span>by {item.owner}</span>
@@ -176,7 +176,7 @@ export default function Leaderboard({ leaderboard, onOutbid, onLinkClick }) {
         <div style={{ marginTop: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
           <span>Brought to you</span>
           <SynoptiqWordmark height={16} />
-          <span>• crown.usesynoptiq.com</span>
+          <span>• bidtop.lol</span>
         </div>
       </div>
     </div>
