@@ -7,11 +7,15 @@ export default function HeaderHero({ topProject, leaderboard = [], onQuickBid, o
   const [url, setUrl] = useState('');
   const [existingProject, setExistingProject] = useState(null);
   const [bidAmount, setBidAmount] = useState(1);
+  const [previewName, setPreviewName] = useState('');
+  const [previewFavicon, setPreviewFavicon] = useState('');
 
-  // Detect if typed URL is already on the board
+  // Auto-detect domain info (Name & Favicon logo)
   useEffect(() => {
     if (!url.trim()) {
       setExistingProject(null);
+      setPreviewName('');
+      setPreviewFavicon('');
       setBidAmount(Math.max(1, targetRank1Total));
       return;
     }
@@ -25,10 +29,31 @@ export default function HeaderHero({ topProject, leaderboard = [], onQuickBid, o
 
     if (found) {
       setExistingProject(found);
+      setPreviewName(found.name);
+      setPreviewFavicon(found.logo);
       const diff = Math.max(1, targetRank1Total - found.totalBidUsd);
       setBidAmount(diff);
     } else {
       setExistingProject(null);
+      
+      // Auto format domain name (e.g. acme.com -> Acme)
+      let domainHost = cleanInput.split('/')[0];
+      let namePart = domainHost.split('.')[0] || domainHost;
+      let formattedName = namePart.charAt(0).toUpperCase() + namePart.slice(1);
+      
+      if (domainHost.includes('.')) {
+        formattedName = formattedName + ' (' + domainHost + ')';
+      }
+
+      setPreviewName(formattedName);
+
+      // High resolution Google favicon logo API
+      if (domainHost.includes('.')) {
+        setPreviewFavicon(`https://www.google.com/s2/favicons?domain=${domainHost}&sz=128`);
+      } else {
+        setPreviewFavicon('');
+      }
+
       setBidAmount(Math.max(1, targetRank1Total));
     }
   }, [url, leaderboard, targetRank1Total]);
@@ -53,10 +78,6 @@ export default function HeaderHero({ topProject, leaderboard = [], onQuickBid, o
     }
   }, []);
 
-  const minAllowed = existingProject 
-    ? Math.max(1, targetRank1Total - existingProject.totalBidUsd)
-    : Math.max(1, targetRank1Total);
-
   const handleStepDown = () => {
     setBidAmount(prev => Math.max(prev - 1, 1));
   };
@@ -72,19 +93,16 @@ export default function HeaderHero({ topProject, leaderboard = [], onQuickBid, o
       return;
     }
 
-    let parsedName = url;
-    try {
-      const hostname = new URL(url.startsWith('http') ? url : `https://${url}`).hostname;
-      parsedName = hostname.replace('www.', '');
-    } catch (err) {
-      parsedName = url;
-    }
+    let domainHost = url.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0];
+    let defaultLogo = domainHost.includes('.') 
+      ? `https://www.google.com/s2/favicons?domain=${domainHost}&sz=128`
+      : "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=150&auto=format&fit=crop&q=80";
 
     onQuickBid({
-      name: existingProject ? existingProject.name : parsedName,
+      name: existingProject ? existingProject.name : previewName,
       url: url.startsWith('http') ? url : `https://${url}`,
-      tagline: existingProject ? existingProject.tagline : "Featured product submission",
-      logo: existingProject ? existingProject.logo : "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=150&auto=format&fit=crop&q=80",
+      tagline: existingProject ? existingProject.tagline : "Pay-to-rank featured project",
+      logo: existingProject ? existingProject.logo : (previewFavicon || defaultLogo),
       category: existingProject ? existingProject.category : "SaaS",
       owner: existingProject ? existingProject.owner : "@builder",
       bidAmountUsd: Number(bidAmount)
@@ -129,7 +147,7 @@ export default function HeaderHero({ topProject, leaderboard = [], onQuickBid, o
         Will you take #1 when this site goes viral?
       </div>
 
-      {/* Green Banner: Already listed? You only pay the difference */}
+      {/* Green Notice Banner */}
       <div className="difference-banner">
         <strong>Already listed? You only pay the difference.</strong>
         <p style={{ margin: '4px 0 0 0', opacity: 0.9 }}>
@@ -137,45 +155,52 @@ export default function HeaderHero({ topProject, leaderboard = [], onQuickBid, o
         </p>
       </div>
 
-      {/* Stepper Display */}
-      <div className="claim-title" style={{ marginTop: '20px' }}>
-        <span>{existingProject ? `Outbid to #1 for` : `Claim #1 for`}</span>
-        <div className="amount-stepper">
-          <button type="button" onClick={handleStepDown} className="step-btn">-</button>
-          <span>${bidAmount}</span>
-          <button type="button" onClick={handleStepUp} className="step-btn">+</button>
-        </div>
+      {/* Input Box with Auto-Detected Name & Logo Card */}
+      <div style={{ maxWidth: '440px', margin: '0 auto 16px auto', textAlign: 'left' }}>
+        <label style={{ fontSize: '11px', fontWeight: 700, color: '#94a3b8', letterSpacing: '0.5px', marginBottom: '6px', display: 'block' }}>
+          YOUR WEBSITE — PASTE IT AGAIN TO CLIMB
+        </label>
+        
+        <form onSubmit={handleSubmit} className="quick-bid-form" style={{ margin: 0 }}>
+          <input
+            type="text"
+            placeholder="acme.com"
+            value={url}
+            onChange={e => setUrl(e.target.value)}
+            className="url-input"
+            required
+          />
+
+          {/* Auto-Fetched Website Name & Favicon Logo Box */}
+          {url.trim() && previewName && (
+            <div className="auto-detected-card">
+              {previewFavicon ? (
+                <img src={previewFavicon} alt={previewName} className="auto-favicon-icon" onError={(e) => { e.target.style.display='none'; }} />
+              ) : (
+                <div className="auto-favicon-placeholder">🌐</div>
+              )}
+              <span className="auto-detected-name">{previewName}</span>
+            </div>
+          )}
+
+          {/* Stepper Display */}
+          <div className="claim-title" style={{ marginTop: '16px' }}>
+            <span>{existingProject ? `Outbid to #1 for` : `Claim #1 for`}</span>
+            <div className="amount-stepper">
+              <button type="button" onClick={handleStepDown} className="step-btn">-</button>
+              <span>${bidAmount}</span>
+              <button type="button" onClick={handleStepUp} className="step-btn">+</button>
+            </div>
+          </div>
+
+          <button type="submit" className={`btn-violet-big ${url ? 'active' : ''}`} style={{ marginTop: '12px' }}>
+            {existingProject ? `Take #1 — $${bidAmount}` : `Take #1 — $${bidAmount}`}
+          </button>
+        </form>
       </div>
 
-      {/* Dynamic re-bid notice */}
-      {existingProject ? (
-        <p className="hero-explain" style={{ color: '#38BDF8', fontWeight: 600 }}>
-          ✨ Recognized {existingProject.name} (Currently ${existingProject.totalBidUsd} paid)! Paying ${bidAmount} more brings your total to ${existingProject.totalBidUsd + bidAmount} and claims Rank #1.
-        </p>
-      ) : (
-        <p className="hero-explain">
-          Your amount decides the rank. Paying less than the #1 price still puts you on the board at whatever place that bid can take.
-        </p>
-      )}
-
-      {/* Form */}
-      <form onSubmit={handleSubmit} className="quick-bid-form">
-        <input
-          type="text"
-          placeholder="Your product URL or @handle"
-          value={url}
-          onChange={e => setUrl(e.target.value)}
-          className="url-input"
-          required
-        />
-
-        <button type="submit" className={`btn-violet-big ${url ? 'active' : ''}`}>
-          {existingProject ? `Pay $${bidAmount} Difference` : `Outbid`}
-        </button>
-      </form>
-
       <p style={{ fontSize: '11px', color: '#9ca3af', marginBottom: '16px' }}>
-        Already on the list? Enter the same URL or @handle and up your bid to get back to the top.
+        Whole dollars, non-refundable. Already listed? You pay only the difference.
       </p>
 
       {/* Takeover Card */}

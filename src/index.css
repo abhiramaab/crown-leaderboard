@@ -133,6 +133,41 @@ body {
   line-height: 1.4;
 }
 
+/* Auto-detected website name & logo preview card (matching uprank.lol) */
+.auto-detected-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  transition: all 0.2s ease;
+}
+
+.auto-favicon-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.auto-favicon-placeholder {
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.auto-detected-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* Big Stepper Bidder */
 .claim-title {
   font-size: 24px;
@@ -193,7 +228,7 @@ body {
   width: 100%;
   background: #ffffff;
   border: 1px solid var(--border-color);
-  border-radius: 24px;
+  border-radius: 16px;
   padding: 12px 18px;
   font-size: 14px;
   color: var(--text-main);
@@ -212,7 +247,7 @@ body {
   font-size: 15px;
   font-weight: 700;
   padding: 12px;
-  border-radius: 24px;
+  border-radius: 16px;
   border: none;
   cursor: pointer;
   box-shadow: 0 4px 14px rgba(129, 140, 248, 0.3);
