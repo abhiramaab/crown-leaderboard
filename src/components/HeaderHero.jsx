@@ -187,7 +187,7 @@ export default function HeaderHero({ topProject, leaderboard = [], onQuickBid, o
         <form onSubmit={handleProceed} className="quick-bid-form" style={{ margin: 0 }}>
           <input
             type="text"
-            placeholder="acme.com"
+            placeholder="example.com"
             value={url}
             onChange={e => setUrl(e.target.value)}
             className="url-input"
