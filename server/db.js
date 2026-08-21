@@ -15,8 +15,34 @@ export const supabase = (supabaseUrl && supabaseKey)
   ? createClient(supabaseUrl, supabaseKey) 
   : null;
 
-const INITIAL_LEADERBOARD = [];
-const INITIAL_ACTIVITIES = [];
+const INITIAL_LEADERBOARD = [
+  {
+    id: "proj_synoptiq_1",
+    rank: 1,
+    name: "Synoptiq",
+    tagline: "Autonomous AI agents & workflows for modern engineering teams",
+    url: "https://usesynoptiq.com",
+    logo: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=150&auto=format&fit=crop&q=80",
+    category: "AI",
+    totalBidUsd: 1,
+    owner: "@builder",
+    clicks: 14,
+    updatedAt: new Date().toISOString(),
+    isTakeover: false
+  }
+];
+
+const INITIAL_ACTIVITIES = [
+  {
+    id: "act_synoptiq_1",
+    type: "BID",
+    projectName: "Synoptiq",
+    amount: 1,
+    owner: "@builder",
+    timestamp: new Date().toISOString(),
+    details: "Bid $1 to claim Rank #1"
+  }
+];
 
 class Database {
   constructor() {
@@ -30,9 +56,9 @@ class Database {
         activities: INITIAL_ACTIVITIES,
         orders: {},
         stats: {
-          totalVolumeUsd: 0,
-          totalBids: 0,
-          activeProjects: 0
+          totalVolumeUsd: 1,
+          totalBids: 1,
+          activeProjects: 1
         }
       };
       fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2));
@@ -47,7 +73,12 @@ class Database {
       const raw = fs.readFileSync(DB_FILE, 'utf-8');
       return JSON.parse(raw);
     } catch (err) {
-      return { leaderboard: [], activities: [], orders: {}, stats: { totalVolumeUsd: 0, totalBids: 0, activeProjects: 0 } };
+      return { 
+        leaderboard: INITIAL_LEADERBOARD, 
+        activities: INITIAL_ACTIVITIES, 
+        orders: {}, 
+        stats: { totalVolumeUsd: 1, totalBids: 1, activeProjects: 1 } 
+      };
     }
   }
 
@@ -61,6 +92,12 @@ class Database {
 
   getLeaderboard() {
     const data = this.read();
+
+    if (!data.leaderboard || data.leaderboard.length === 0) {
+      data.leaderboard = INITIAL_LEADERBOARD;
+      data.activities = INITIAL_ACTIVITIES;
+      data.stats = { totalVolumeUsd: 1, totalBids: 1, activeProjects: 1 };
+    }
     
     const now = new Date();
     data.leaderboard.forEach(item => {
@@ -81,12 +118,12 @@ class Database {
 
   getActivities() {
     const data = this.read();
-    return data.activities;
+    return data.activities && data.activities.length > 0 ? data.activities : INITIAL_ACTIVITIES;
   }
 
   getStats() {
     const data = this.read();
-    return data.stats;
+    return data.stats || { totalVolumeUsd: 1, totalBids: 1, activeProjects: 1 };
   }
 
   saveOrder(orderId, orderDetails) {
@@ -102,6 +139,10 @@ class Database {
 
   addOrUpdateBid({ name, tagline, url, logo, category, owner, bidAmountUsd, isTakeover = false }) {
     const data = this.read();
+    if (!data.leaderboard) data.leaderboard = [];
+    if (!data.activities) data.activities = [];
+    if (!data.stats) data.stats = { totalVolumeUsd: 0, totalBids: 0, activeProjects: 0 };
+
     const existingIndex = data.leaderboard.findIndex(p => p.url.toLowerCase() === url.toLowerCase() || p.name.toLowerCase() === name.toLowerCase());
     
     let project;

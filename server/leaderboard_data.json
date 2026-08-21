@@ -1,10 +1,35 @@
 {
-  "leaderboard": [],
-  "activities": [],
+  "leaderboard": [
+    {
+      "id": "proj_synoptiq_1",
+      "rank": 1,
+      "name": "Synoptiq",
+      "tagline": "Autonomous AI agents & workflows for modern engineering teams",
+      "url": "https://usesynoptiq.com",
+      "logo": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=150&auto=format&fit=crop&q=80",
+      "category": "AI",
+      "totalBidUsd": 1,
+      "owner": "@builder",
+      "clicks": 14,
+      "updatedAt": "2026-08-21T18:50:00.000Z",
+      "isTakeover": false
+    }
+  ],
+  "activities": [
+    {
+      "id": "act_synoptiq_1",
+      "type": "BID",
+      "projectName": "Synoptiq",
+      "amount": 1,
+      "owner": "@builder",
+      "timestamp": "2026-08-21T18:50:00.000Z",
+      "details": "Bid $1 to claim Rank #1"
+    }
+  ],
   "orders": {},
   "stats": {
-    "totalVolumeUsd": 0,
-    "totalBids": 0,
-    "activeProjects": 0
+    "totalVolumeUsd": 1,
+    "totalBids": 1,
+    "activeProjects": 1
   }
 }
