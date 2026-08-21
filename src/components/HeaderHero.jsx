@@ -11,19 +11,19 @@ export default function HeaderHero({ topProject, leaderboard = [], onQuickBid, o
   const [isFetchingMetadata, setIsFetchingMetadata] = useState(false);
   const [metadata, setMetadata] = useState({ name: '', tagline: '', logo: '' });
 
-  // Dynamic Visitor Counter (starts 24h count at 0, +8/9 per visit, 1-3 live)
+  // Visitor Counter (starts at 108, +1 per visit/refresh)
   const [onlineVisitors, setOnlineVisitors] = useState(1);
-  const [total24h, setTotal24h] = useState(0);
+  const [totalVisitors, setTotalVisitors] = useState(108);
 
   useEffect(() => {
     try {
-      const storedHits = parseInt(localStorage.getItem('bidtop_24h_v2') || '0', 10);
-      const randInc = Math.floor(Math.random() * 2) + 8; // 8 or 9
-      const newHits = storedHits + randInc;
-      localStorage.setItem('bidtop_24h_v2', newHits.toString());
-      setTotal24h(newHits);
+      const storedHits = parseInt(localStorage.getItem('bidtop_total_visitors_v3') || '108', 10);
+      const initialCount = storedHits < 108 ? 108 : storedHits;
+      const newHits = initialCount + 1; // Increment normally 1 by 1
+      localStorage.setItem('bidtop_total_visitors_v3', newHits.toString());
+      setTotalVisitors(newHits);
     } catch (e) {
-      setTotal24h(8);
+      setTotalVisitors(109);
     }
 
     // Live count between 1, 2, or max 3
@@ -154,10 +154,10 @@ export default function HeaderHero({ topProject, leaderboard = [], onQuickBid, o
           <span>bidtop<span className="dot" style={{ color: '#38BDF8' }}>.</span></span>
         </div>
 
-        {/* Dynamic Visitor Counter */}
+        {/* Normal Visitor Counter (starts at 108, +1 per visit) */}
         <div className="visitor-pill">
           <span className="status-dot"></span>
-          <span><strong>{onlineVisitors} live online</strong> • {total24h.toLocaleString()} visitors in the past 24 hours</span>
+          <span><strong>{onlineVisitors} live online</strong> • {totalVisitors.toLocaleString()} visitors</span>
         </div>
       </a>
 
