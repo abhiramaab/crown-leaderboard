@@ -147,10 +147,13 @@ body {
 }
 
 .auto-favicon-icon {
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
   object-fit: contain;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  padding: 2px;
   flex-shrink: 0;
 }
 
@@ -340,8 +343,10 @@ body {
   width: 44px;
   height: 44px;
   border-radius: 10px;
-  object-fit: cover;
+  object-fit: contain;
+  background-color: #ffffff;
   border: 1px solid var(--border-color);
+  padding: 2px;
   flex-shrink: 0;
 }
 
@@ -444,8 +449,10 @@ body {
   width: 34px;
   height: 34px;
   border-radius: 8px;
-  object-fit: cover;
+  object-fit: contain;
+  background-color: #ffffff;
   border: 1px solid var(--border-color);
+  padding: 2px;
   flex-shrink: 0;
 }
 
@@ -502,8 +509,10 @@ body {
   width: 28px;
   height: 28px;
   border-radius: 6px;
-  object-fit: cover;
+  object-fit: contain;
+  background-color: #ffffff;
   border: 1px solid var(--border-color);
+  padding: 2px;
 }
 
 .footer-text {
