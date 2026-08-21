@@ -1,5 +1,4 @@
 import React from 'react';
-import SynoptiqWordmark from './SynoptiqWordmark';
 
 export default function Leaderboard({ leaderboard, onOutbid, onLinkClick }) {
   const topRank1 = leaderboard && leaderboard.length > 0 ? leaderboard[0] : null;
@@ -173,10 +172,8 @@ export default function Leaderboard({ leaderboard, onOutbid, onLinkClick }) {
       {/* Footer text */}
       <div className="footer-text">
         <a href="#rules">Read the rules</a>
-        <div style={{ marginTop: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
-          <span>Brought to you</span>
-          <SynoptiqWordmark height={16} />
-          <span>• bidtop.lol</span>
+        <div style={{ marginTop: '16px' }}>
+          bidtop.lol — Pay to rank leaderboard
         </div>
       </div>
     </div>

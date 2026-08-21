@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import SynoptiqWordmark from './SynoptiqWordmark';
 
 export default function HeaderHero({ topProject, onQuickBid, onInitiateTakeover }) {
   const minRequiredBid = topProject ? topProject.totalBidUsd + 1 : 1;
@@ -69,14 +68,14 @@ export default function HeaderHero({ topProject, onQuickBid, onInitiateTakeover 
 
   return (
     <div className="hero-box">
-      {/* Brand Logo with bidtop. and Synoptiq gradient crown icon */}
+      {/* Brand Logo with bidtop. */}
       <a href="#" className="site-brand">
         <div className="brand-logo-text">
           <div className="brand-icon-box">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M4 6L7 18H17L20 6L15 12L12 5L9 12L4 6Z" fill="url(#synoptiqCrownGrad)" stroke="url(#synoptiqCrownGrad)" strokeWidth="1.2" strokeLinejoin="round"/>
+              <path d="M4 6L7 18H17L20 6L15 12L12 5L9 12L4 6Z" fill="url(#cyanIndigoCrownGrad)" stroke="url(#cyanIndigoCrownGrad)" strokeWidth="1.2" strokeLinejoin="round"/>
               <defs>
-                <linearGradient id="synoptiqCrownGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <linearGradient id="cyanIndigoCrownGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                   <stop offset="0%" stopColor="#38BDF8" />
                   <stop offset="50%" stopColor="#818CF8" />
                   <stop offset="100%" stopColor="#C084FC" />
@@ -85,11 +84,6 @@ export default function HeaderHero({ topProject, onQuickBid, onInitiateTakeover 
             </svg>
           </div>
           <span>bidtop<span className="dot" style={{ color: '#38BDF8' }}>.</span></span>
-
-          {/* Synoptiq vector logo pill */}
-          <div style={{ marginLeft: '4px', background: 'rgba(56, 189, 248, 0.08)', border: '1px solid rgba(129, 140, 248, 0.25)', borderRadius: '8px', padding: '3px 10px', display: 'inline-flex', alignItems: 'center' }}>
-            <SynoptiqWordmark height={16} />
-          </div>
         </div>
 
         {/* Dynamic Visitor Counter */}
